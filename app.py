@@ -1,5 +1,8 @@
-from flask import Flask, render_template, request, session, redirect
-from database import consultar_tarefas
+from datetime import date
+from flask import Flask, render_template, request, session, redirect, flash
+from database import consultar_tarefas, inserir_tarefa
+...
+CATEGORIAS = ["Escola", "Trabalho", "Projetos", "Pessoal", "Saúde", "Outros"]
 
 app = Flask(__name__)
 app.secret_key = "senai"
@@ -44,13 +47,20 @@ def logout():
     session.clear()
     return redirect("/login")
 
-# ----------------------------------
+#-------------------------------------------
+# adicionar
+@app.route("/adicionar", methods=["GET", "POST"])
+def adicionar():
+    if request.method == "GET":
+        return render_template("formulario.html", categorias=CATEGORIAS, dados={}, erros={})
+
+# -------------------------------------------
 # tratamento de erro - código 404 
 @app.errorhandler(404)
 def not_found(erro):
     return render_template("erro404.html")
 
+# ---------------------------------------------------------
 if __name__ == "__main__":
     app.run(debug=True, port=5000) #debug ajuda a encontrar erros, caso esteja desligado, ele mascara os erros mas não significa que o sistema funcione perfeitamente; port é a "porta" usada no computador
     #host='0.0.0.0' Habilita o IP público
-
