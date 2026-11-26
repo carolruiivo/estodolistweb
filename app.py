@@ -11,6 +11,26 @@ app.secret_key = "senai"
 ADMIN_EMAIL = "carolruivo@gmail.com"
 ADMIN_SENHA = "123456"
 
+def validar_tarefa(nome, descricao, categoria, prazo, prioridade):
+    erros = []
+    if len(nome) < 5 or len(nome) > 30 or nome.isdigit():
+        erros.append("Nome: de 5 a 30 caracteres, não só números")
+    if len(descricao) > 100:
+        erros.append("Descrição: no máximo 100 caracteres.")
+    if len(categoria) < 5 or len(categoria) > 30 or categoria.isdigit():
+        erros.append("Categoria: de 5 a 30 caracteres, não só números")
+    if prioridade not in ("ALTA", "MEDIA", "BAIXA"):
+        erros.append("Prioridade inválida")
+
+    # validar prazos 
+    try:
+        data = date.fromisoformat(prazo)
+        if data < date.today():
+            erros.append("Prazo: a data não pode ser no passado.")
+    except ValueError:
+        erros.append("Prazo: informe uma data válida.")
+    return erros
+
 @app.route("/") #HomePage - página inicial
 def home():
     if "login" not  in session:
@@ -53,6 +73,23 @@ def logout():
 def adicionar():
     if request.method == "GET":
         return render_template("formulario.html", categorias=CATEGORIAS, dados={}, erros={})
+    # post: ler o que veio do formulário
+    nome_tarefa = request.form.get("nome_tarefa", "").strip()
+    descricao = request.form.get("descricao", "").strip()
+    categoria = request.form.get("categoria", "").strip()
+    data_prazo = request.form.get("data_prazo", "")
+    prioridade = request.form.get("prioridade", "")
+
+    #validar os campos aqui
+    erros = validar_tarefa(nome_tarefa, descricao, categoria, data_prazo, prioridade)
+    if erros:
+        return render_template("formulario.html", categorias=CATEGORIAS, dados=request.form, erros=erros)
+
+    if inserir_tarefa(nome_tarefa, descricao, categoria, data_prazo, prioridade):
+        flash("Tarefa adicionada com sucesso!")
+    else:
+        flash("Não foi possível salvar. Confira a conexão com o banco")
+    return redirect("/")
 
 # -------------------------------------------
 # tratamento de erro - código 404 
