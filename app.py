@@ -68,6 +68,14 @@ def logout():
     flash("Você saiu do sistema.")
     return redirect("/login")
 
+# ------------------------------------------------
+# proteger rotas
+@app.before_request
+def proteger_rotas():
+    publicas = ("login", "static")
+    if request.endpoint not in publicas and not session.get("login"):
+        return redirect("/login")
+
 #-------------------------------------------
 # adicionar
 @app.route("/adicionar", methods=["GET", "POST"])
