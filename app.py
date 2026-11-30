@@ -65,6 +65,7 @@ def login():
 @app.route("/logout")
 def logout():
     session.clear()
+    flash("Você saiu do sistema.")
     return redirect("/login")
 
 #-------------------------------------------
