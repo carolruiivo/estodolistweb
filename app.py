@@ -1,6 +1,6 @@
 from datetime import date
 from flask import Flask, render_template, request, session, redirect, flash
-from database import (consultar_tarefas, inserir_tarefa, buscar_tarefa, concluir_tarefa, alterar_tarefa, apagar_tarefa)
+from database import (consultar_tarefas, inserir_tarefa, buscar_tarefa, concluir_tarefa, alterar_tarefa, apagar_tarefa, reabrir_tarefa)
 ...
 CATEGORIAS = ["Escola", "Trabalho", "Projetos", "Pessoal", "Saúde", "Outros"]
 
@@ -100,9 +100,12 @@ def adicionar():
         flash("Não foi possível salvar. Confira a conexão com o banco")
     return redirect("/")
 
-@app.route("/concluir/<int:idtarefa>", methods=["POST"])
+# ----------------------------
+@app.route("/concluir/<int:idtarefa>", methods=["POST", "GET"])
 def concluir(idtarefa):
     tarefa = buscar_tarefa(idtarefa)
+    if request.method == "GET":
+        return redirect("/")
     if tarefa is None or tarefa["status"] == "Concluída":
         flash("Não há o que concluir nessa tarefa.")
     elif concluir_tarefa(idtarefa):
@@ -111,6 +114,20 @@ def concluir(idtarefa):
         flash("Não foi possível concluir a tarefa.")
     return redirect("/")
 
+# -----------------------------------
+# Rota Reabrir Tarefa
+@app.route("/reabrir/<int:idtarefa>", methods=["POST"])
+def reabrir(idtarefa):
+    tarefa = buscar_tarefa(idtarefa)
+    if tarefa is None or tarefa["status"] == "Pendente":
+        flash("Não há o que reabrir nessa tarefa.")
+    elif reabrir_tarefa(idtarefa):
+        flash("Tarefa reaberta. Bom trabalho!")
+    else:
+        flash("Não foi possível reabrir a tarefa.")
+    return redirect("/")
+
+# ------------------------
 @app.route("/excluir/<int:idtarefa>", methods=["GET", "POST"])
 def excluir(idtarefa):
     tarefa = buscar_tarefa(idtarefa)
