@@ -193,13 +193,12 @@ def reabrir_tarefa(idtarefa):
     try:
         sql = "UPDATE tarefa SET status = 'Pendente' WHERE idTarefa = %s"
         cursor.execute(sql,(idtarefa,))
-        
         conexao.commit() # Confirma a alteração nos dados
 
         return True
 
     except Error as erro:
-        print(f"ERRO! Falha ao Reabrir a tarefa: {erro}")
+        print(f"ERRO! Falha ao reabrir a tarefa: {erro}")
         return False # Retorna Falso em caso de erro
     finally:
         cursor.close()
