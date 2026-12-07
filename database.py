@@ -1,18 +1,18 @@
-import mysql.connector
-from mysql.connector import Error
+import os 
+import psycopg
+from psycopg import Error 
+from psycopg.rows import dict_row
 
 def conectar():
     try: #teste executar
-        conexao = mysql.connector.connect(
-        host="localhost", # endereço, nesse caso é localhost, que está na minha máquina
-        user="root", # usuário
-        password="senai", # senha
-        database="estodolist" # database criado anteriormente
+        conexao = psycopg.connect(
+            os.environ["DATABASE_URL"],
+            row_factory=dict_row,
+            prepare_threshold=None,
+            connect_timeout=10,
         )
-
-        cursor = conexao.cursor(dictionary=True) # dictionary=True devolve as informações no formato Dict
-        # retorna duas informações: conexão e cursor
-        return conexao, cursor
+        cursor = conexao.cursor()
+        return conexao, cursor 
     
     except Error as erro: #erro
         print(f"ERRO! Falha ao se conectar com o banco de dados: {erro}")
@@ -50,14 +50,11 @@ def inserir_tarefa(nome_tarefa,descricao,categoria,data_prazo,prioridade):
 # ------------------------------------------------------------
 #retorna todas as tarefas cadastradas no banco de dados
 def consultar_tarefas():
-
     #chama a função conectar
     conexao, cursor = conectar() 
-
     # verificar se a conexão falhou 
     if conexao is None:
         return [] # lista vazia 
-
     try: # tente executar o comando sql
         # selecione todas as colunas da(origem) tabela tarefa
         sql = """
@@ -83,7 +80,7 @@ def consultar_tarefas():
         
     except Error as erro: # se der errado
         print(f"ERRO! Falha ao listar as tarefas: {erro}")
-        return # retorna lista vazia em caso de erro 
+        return []# retorna lista vazia em caso de erro 
 
     finally: # finalize dando certo ou errado
         cursor.close() # encerra o cursor
